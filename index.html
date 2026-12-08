@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b3d2e" />
+  <title>مواقيت الصلاة والأذكار - محافظة مأرب</title>
+  <style>
+    :root { --primary:#0b3d2e; --primary-mid:#146c43; --primary-light:#198754; --gold:#d4a243; --gold-soft:#fde68a; --bg:#f3f6f4; --card:#ffffff; --text:#16241d; --muted:#64748b; --border:#e2e8e4; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; padding-bottom:115px; }
+    header { background:radial-gradient(circle at top left,rgba(212,162,67,.18),transparent 45%),radial-gradient(circle at bottom right,rgba(25,135,84,.35),transparent 50%),linear-gradient(155deg,#07291e,#0f5132); color:#fff; padding:22px 16px 26px; text-align:center; border-bottom:4px solid var(--gold); box-shadow:0 6px 18px rgba(11,61,46,.2); }
+    .header-icon { display:inline-flex; align-items:center; justify-content:center; width:48px; height:48px; border-radius:50%; background:rgba(212,162,67,.16); border:1px solid rgba(212,162,67,.45); margin-bottom:8px; }
+    header h1 { font-size:1.38rem; font-weight:800; }
+    header .sub { font-size:.85rem; color:#d1fae5; margin-top:2px; }
+    .dates { margin-top:10px; font-size:.82rem; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.16); display:inline-block; padding:5px 14px; border-radius:999px; }
+    .container { max-width:680px; margin:0 auto; padding:14px; }
+    .alert-banner { background:linear-gradient(135deg,#fffbeb,#fef3c7); border:1px solid #fcd34d; color:#78350f; padding:12px 14px; border-radius:14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:.86rem; }
+    .btn { border:none; border-radius:11px; padding:9px 14px; font-size:.86rem; font-weight:700; cursor:pointer; font-family:inherit; transition:transform .12s,background .2s; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+    .btn:active { transform:scale(.97); }
+    .btn-primary { background:var(--primary-mid); color:#fff; }
+    .btn-gold { background:linear-gradient(135deg,#c99332,#e0b052); color:#fff; }
+    .btn-danger { background:#dc2626; color:#fff; }
+    .btn-outline { background:#fff; border:1px solid var(--border); color:var(--text); }
+    .btn-sm { padding:7px 11px; font-size:.8rem; }
+    .btn-xs { padding:5px 9px; font-size:.75rem; border-radius:8px; }
+    .tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:14px; background:var(--card); padding:6px; border-radius:16px; box-shadow:0 3px 12px rgba(0,0,0,.05); border:1px solid var(--border); }
+    .tab-btn { border:none; background:transparent; padding:10px 4px; border-radius:12px; font-family:inherit; font-size:.84rem; font-weight:700; color:var(--muted); cursor:pointer; }
+    .tab-btn.active { background:linear-gradient(135deg,var(--primary-mid),var(--primary)); color:#fff; }
+    .section { display:none; }
+    .section.active { display:block; }
+    .card { background:var(--card); border-radius:18px; padding:16px; margin-bottom:14px; box-shadow:0 4px 14px rgba(0,0,0,.04); border:1px solid var(--border); }
+    .next-prayer-box { background:radial-gradient(circle at top right,rgba(212,162,67,.22),transparent 50%),linear-gradient(145deg,#16794b,#0b3d2e); color:#fff; text-align:center; padding:22px 18px; border:1px solid rgba(212,162,67,.35); }
+    .next-prayer-box .label { font-size:.88rem; color:#d1fae5; }
+    .next-prayer-box .name { font-size:1.85rem; font-weight:800; margin:4px 0 2px; color:var(--gold-soft); }
+    .next-prayer-box .countdown { font-size:2.05rem; font-weight:800; letter-spacing:1.5px; font-variant-numeric:tabular-nums; }
+    .progress-wrap { margin-top:14px; background:rgba(255,255,255,.18); height:7px; border-radius:999px; overflow:hidden; }
+    .progress-bar { height:100%; width:0%; background:linear-gradient(90deg,#f3d999,#d4a243); border-radius:999px; transition:width .6s ease; }
+    .prayer-list { display:flex; flex-direction:column; gap:9px; }
+    .prayer-item { display:flex; justify-content:space-between; align-items:center; padding:13px 14px; border-radius:14px; background:#f8faf9; border:1px solid var(--border); }
+    .prayer-item.next { background:linear-gradient(135deg,#ecfdf5,#f0fdf4); border:1.5px solid var(--primary-light); }
+    .prayer-left { display:flex; align-items:center; gap:10px; }
+    .prayer-dot { width:10px; height:10px; border-radius:50%; background:#cbd5e1; }
+    .prayer-item.next .prayer-dot { background:var(--gold); box-shadow:0 0 0 4px rgba(212,162,67,.25); }
+    .prayer-name { font-weight:800; font-size:1.02rem; }
+    .prayer-right { display:flex; align-items:center; gap:12px; }
+    .prayer-time { font-weight:800; font-size:1.05rem; color:var(--primary); direction:ltr; }
+    .switch { position:relative; display:inline-block; width:46px; height:25px; flex-shrink:0; }
+    .switch input { opacity:0; width:0; height:0; }
+    .slider { position:absolute; cursor:pointer; inset:0; background:#cbd5e1; transition:.3s; border-radius:25px; }
+    .slider:before { position:absolute; content:""; height:19px; width:19px; left:3px; bottom:3px; background:#fff; transition:.3s; border-radius:50%; }
+    input:checked + .slider { background:var(--primary-light); }
+    input:checked + .slider:before { transform:translateX(21px); }
+    .row-between { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .timer-pill { background:#ecfdf5; color:var(--primary); padding:6px 14px; border-radius:999px; font-weight:800; font-variant-numeric:tabular-nums; border:1px solid #a7f3d0; }
+    .bg-status { font-size:.78rem; font-weight:700; padding:4px 10px; border-radius:999px; background:#f1f5f9; color:var(--muted); }
+    .bg-status.on { background:#dcfce7; color:#166534; }
+    .adhkar-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .dhikr-card { background:var(--card); border:1px solid var(--border); border-right:4px solid var(--gold); border-radius:14px; padding:16px; margin-bottom:12px; cursor:pointer; user-select:none; }
+    .dhikr-card.done { background:#f0fdf4; border-color:#86efac; border-right-color:var(--primary-light); opacity:.8; }
+    .dhikr-text { font-size:1.07rem; line-height:1.9; margin-bottom:12px; color:#0f172a; }
+    .dhikr-footer { display:flex; justify-content:space-between; align-items:center; font-size:.84rem; color:var(--muted); }
+    .count-badge { background:var(--primary); color:#fff; padding:4px 14px; border-radius:20px; font-weight:700; font-size:.88rem; }
+    .dhikr-card.done .count-badge { background:var(--primary-light); }
+    .toast { position:fixed; bottom:76px; left:50%; transform:translateX(-50%) translateY(240px); background:#0b2219; color:#fff; padding:14px 18px; border-radius:16px; box-shadow:0 12px 30px rgba(0,0,0,.35); border:1px solid rgba(212,162,67,.45); border-right:5px solid var(--gold); z-index:999; min-width:285px; max-width:92vw; text-align:center; transition:transform .35s ease; }
+    .toast.show { transform:translateX(-50%) translateY(0); }
+    .toast h4 { color:var(--gold-soft); margin-bottom:4px; font-size:1.05rem; }
+    select, input[type="number"], input[type="text"], input[type="url"] { padding:8px 10px; border-radius:9px; border:1px solid var(--border); font-family:inherit; font-size:.88rem; background:#fff; color:var(--text); }
+    .setting-row { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--border); gap:10px; flex-wrap:wrap; }
+    .setting-row:last-child { border-bottom:none; }
+    .offset-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; width:100%; }
+    .offset-item { display:flex; flex-direction:column; gap:4px; font-size:.82rem; color:var(--muted); }
+    .offset-item input { width:100%; text-align:center; }
+    .sub-box { width:100%; background:#f8faf9; border:1px solid var(--border); border-radius:12px; padding:12px; margin-top:8px; display:none; }
+    .section-title { font-size:1rem; font-weight:800; color:var(--primary); margin-bottom:10px; }
+    .note { font-size:.8rem; color:var(--muted); margin-top:6px; line-height:1.55; }
+    .dhikr-voice-item { background:#f8faf9; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-top:8px; }
+    .dhikr-voice-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+    .dhikr-voice-title { font-weight:800; font-size:.92rem; color:var(--primary); }
+    .dhikr-voice-status { font-size:.76rem; color:var(--muted); }
+    .dhikr-voice-actions { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-icon">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fde68a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3c.5 2 2 3 2 5H10c0-2 1.5-3 2-5z"/><path d="M5 10h14v10H5z"/><path d="M9 20v-5a3 3 0 0 1 6 0v5"/><path d="M2 20h20"/>
+    </svg>
+  </div>
+  <h1 id="appHeaderTitle">مواقيت الصلاة والأذكار - مأرب</h1>
+  <div class="sub" id="appHeaderSub">اليمن • منبه الأذان القابل للتخصيص • أذكار الصباح والمساء</div>
+  <div class="dates" id="datesDisplay">جاري تحميل التاريخ...</div>
+</header>
+
+<div class="container">
+  <div class="alert-banner" id="permBanner">
+    <span>لتفعيل التنبيهات الدقيقة على شاشة القفل، اضغط هنا ثم اسمح بالإشعارات:</span>
+    <button class="btn btn-primary btn-sm" onclick="enableAudioAndNotifications()">تفعيل الإشعارات والصوت</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="btn-tab-prayers" onclick="switchTab('prayers', this)">المواقيت</button>
+    <button class="tab-btn" id="btn-tab-morning" onclick="switchTab('morning', this)">الصباح</button>
+    <button class="tab-btn" id="btn-tab-evening" onclick="switchTab('evening', this)">المساء</button>
+    <button class="tab-btn" id="btn-tab-settings" onclick="switchTab('settings', this)">الإعدادات</button>
+  </div>
+
+  <div id="tab-prayers" class="section active">
+    <div class="card next-prayer-box">
+      <div class="label">الصلاة القادمة</div>
+      <div class="name" id="nextPrayerName">--</div>
+      <div class="countdown" id="nextPrayerCountdown">--:--:--</div>
+      <div class="progress-wrap"><div class="progress-bar" id="prayerProgressBar"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="row-between" style="margin-bottom:12px;">
+        <strong>جدول الصلوات اليوم</strong>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="switchTab('settings', document.getElementById('btn-tab-settings'))">⚙ الإعدادات والاسم</button>
+          <button class="btn btn-primary btn-sm" onclick="testPrayerAlarm()">♪ تجربة الأذان</button>
+        </div>
+      </div>
+      <div class="prayer-list" id="prayerList"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <strong>الالتزام والعمل عند قفل الشاشة</strong>
+          <div class="note" id="nativeStatusDesc">يعمل منبه النظام في الخلفية حتى بعد إغلاق التطبيق</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="bgKeepAliveToggle" checked onchange="toggleBackgroundMode(this.checked)" /><span class="slider"></span></label>
+      </div>
+      <div class="row-between" style="margin-top:10px;">
+        <span class="bg-status on" id="bgStatusBadge">✓ منبه النظام نشط</span>
+        <button class="btn btn-outline btn-sm" id="batteryOptBtn" onclick="openNativeBatterySettings()">⚙ إعدادات البطارية</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <strong>تذكير صوتي كل 5 دقائق</strong>
+          <div class="note" id="dhikrSubText">بالتناوب: سبحان الله • الحمد لله • الله أكبر • الصلاة على النبي ﷺ • لا إله إلا الله</div>
+          <div class="note" id="dhikrNextPreview" style="color:var(--primary);font-weight:700;">الذكر القادم: سبحان الله</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="dhikr5Toggle" checked onchange="onDhikrToggleChange(this.checked)" /><span class="slider"></span></label>
+      </div>
+      <div class="row-between" style="margin-top:12px;">
+        <span>الوقت المتبقي للتذكير القادم:</span>
+        <span class="timer-pill" id="dhikrCountdown">05:00</span>
+      </div>
+      <div class="row-between" style="margin-top:12px;">
+        <button class="btn btn-gold btn-sm" onclick="triggerDhikrReminder(true)">♪ تجربة نطق الذكر الآن</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-morning" class="section">
+    <div class="card adhkar-header">
+      <div><strong>☀ أذكار الصباح</strong><div class="note">اضغط على بطاقة الذكر لحساب التكرار (يُحفظ تلقائياً)</div></div>
+      <button class="btn btn-outline btn-sm" onclick="resetAdhkar('morning')">إعادة العدّ</button>
+    </div>
+    <div id="morningList"></div>
+  </div>
+
+  <div id="tab-evening" class="section">
+    <div class="card adhkar-header">
+      <div><strong>☽ أذكار المساء</strong><div class="note">اضغط على بطاقة الذكر لحساب التكرار (يُحفظ تلقائياً)</div></div>
+      <button class="btn btn-outline btn-sm" onclick="resetAdhkar('evening')">إعادة العدّ</button>
+    </div>
+    <div id="eveningList"></div>
+  </div>
+
+  <div id="tab-settings" class="section">
+    <div class="card">
+      <div class="section-title">★ تغيير اسم التطبيق</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <label for="customAppNameInput" style="font-size:.84rem;font-weight:700;display:block;margin-bottom:4px;">اسم التطبيق (يظهر في الأعلى وفي الإشعارات):</label>
+          <input type="text" id="customAppNameInput" style="width:100%;" placeholder="اكتب الاسم الذي تريده..." />
+        </div>
+        <div>
+          <label for="customAppSubInput" style="font-size:.84rem;font-weight:700;display:block;margin-bottom:4px;">النص الفرعي أسفل الاسم:</label>
+          <input type="text" id="customAppSubInput" style="width:100%;" placeholder="الوصف الفرعي..." />
+        </div>
+        <div class="row-between">
+          <button class="btn btn-primary btn-sm" onclick="saveAppName()">✓ حفظ الاسم</button>
+          <button class="btn btn-outline btn-sm" onclick="resetAppName()">استعادة الاسم الافتراضي</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">♪ أذكار كل 5 دقائق والنطق الصوتي</div>
+      <div class="setting-row">
+        <span>نظام عرض الأذكار كل 5 دقائق</span>
+        <select id="dhikrModeSelect" onchange="onDhikrModeChange()">
+          <option value="rotate5">تبديل تلقائي بين الأذكار الخمسة (موصى به)</option>
+          <option value="single">ذكر واحد ثابت فقط</option>
+        </select>
+      </div>
+      <div class="setting-row" id="dhikrSingleRow" style="display:none;">
+        <span>اختيار الذكر الثابت</span>
+        <select id="dhikrPhraseSelect" onchange="saveSettings(); updateDhikrLabel();">
+          <option value="سبحان الله">سبحان الله</option>
+          <option value="الحمد لله">الحمد لله</option>
+          <option value="الله أكبر">الله أكبر</option>
+          <option value="اللهم صلِّ وسلم على نبينا محمد">اللهم صلِّ وسلم على نبينا محمد</option>
+          <option value="لا إله إلا الله">لا إله إلا الله</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>طريقة تشغيل الصوت عند التذكير</span>
+        <select id="dhikrVoiceModeSelect" onchange="saveSettings()">
+          <option value="voice_only">نطق صوتي بالذكر (أو الملف الصوتي المختار)</option>
+          <option value="chime_then_voice">نغمة تنبيه قصيرة ثم نطق الذكر</option>
+          <option value="chime_only">نغمة هادئة فقط بدون نطق</option>
+        </select>
+      </div>
+      <div style="margin-top:10px;">
+        <div style="font-size:.86rem;font-weight:800;color:var(--primary);">تجربة النطق أو اختيار ملف صوتي مخصص لكل ذكر:</div>
+        <div id="dhikrCustomAudioList"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">۞ صوت ونغمة الأذان عند دخول وقت الصلاة</div>
+      <div class="setting-row" style="flex-direction:column;align-items:stretch;">
+        <div class="row-between">
+          <span>اختيار صوت المنبه / الأذان</span>
+          <select id="alarmSoundSelect" onchange="onAlarmSoundChange()">
+            <option value="chime">نغمة إسلامية هادئة</option>
+            <option value="harmony">نغمة الأجراس الذهبية</option>
+            <option value="strong">منبه فجر قوي متكرر</option>
+            <option value="double">نغمة مزدوجة سريعة</option>
+            <option value="system">نغمة منبه الهاتف الافتراضية</option>
+            <option value="custom">اختيار نغمة / أذان MP3 من جهازك</option>
+            <option value="url">تشغيل أذان من رابط مباشر (URL)</option>
+          </select>
+        </div>
+        <div class="sub-box" id="customFileBox">
+          <div style="font-size:.85rem;font-weight:700;margin-bottom:6px;">اختر ملف الصوت أو الأذان من هاتفك (MP3 / WAV / M4A):</div>
+          <button class="btn btn-primary btn-sm" type="button" onclick="choosePrayerAudioFile()">▼ اختيار ملف صوتي من الهاتف</button>
+          <input type="file" id="customAudioFile" accept="audio/*" onchange="handleCustomAudioFile(this)" style="display:none;" />
+          <div class="note" id="customFileStatus">لم يتم اختيار ملف بعد</div>
+        </div>
+        <div class="sub-box" id="customUrlBox">
+          <div style="font-size:.85rem;font-weight:700;margin-bottom:6px;">أدخل رابط الصوت المباشر (mp3):</div>
+          <input type="url" id="customAudioUrlInput" placeholder="https://example.com/adhan.mp3" style="width:100%;direction:ltr;" onchange="saveSettings()" />
+        </div>
+        <div class="row-between" style="margin-top:10px;">
+          <button class="btn btn-primary btn-sm" onclick="testPrayerAlarm()">♪ سماع صوت الأذان</button>
+          <button class="btn btn-danger btn-sm" onclick="stopAppAudio()">■ إيقاف الصوت</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span>تكرار رنين المنبه</span>
+        <select id="alarmRepeatSelect" onchange="saveSettings()">
+          <option value="1">مرة واحدة</option>
+          <option value="3">3 مرات متتالية (موصى به)</option>
+          <option value="loop">مستمر حتى تضغط إيقاف</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>توقيت التنبيه بالنسبة للأذان</span>
+        <select id="preMinutesSelect" onchange="saveSettings()">
+          <option value="0">عند دخول وقت الأذان تماماً</option>
+          <option value="5">قبل الأذان بـ 5 دقائق</option>
+          <option value="10">قبل الأذان بـ 10 دقائق</option>
+          <option value="15">قبل الأذان بـ 15 دقيقة</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">⚙ ضبط مواقيت مأرب</div>
+      <div class="setting-row">
+        <span>طريقة الحساب</span>
+        <select id="calcMethod" onchange="saveSettings(); renderPrayers();">
+          <option value="yemen">تقويم الأوقاف (اليمن / مأرب)</option>
+          <option value="makkah">تقويم أم القرى (مكة المكرمة)</option>
+          <option value="mwl">رابطة العالم الإسلامي</option>
+        </select>
+      </div>
+      <div class="setting-row" style="flex-direction:column;align-items:stretch;">
+        <div class="row-between">
+          <span>تعديل دقائق كل صلاة على حدة</span>
+          <button class="btn btn-outline btn-sm" onclick="resetOffsets()">تصفير الدقائق</button>
+        </div>
+        <div class="offset-grid">
+          <div class="offset-item"><label for="off_fajr">الفجر</label><input type="number" id="off_fajr" value="0" min="-30" max="30" onchange="saveSettings(); renderPrayers();" /></div>
+          <div class="offset-item"><label for="off_sunrise">الشروق</label><input type="number" id="off_sunrise" value="0" min="-30" max="30" onchange="saveSettings(); renderPrayers();" /></div>
+          <div class="offset-item"><label for="off_dhuhr">الظهر</label><input type="number" id="off_dhuhr" value="0" min="-30" max="30" onchange="saveSettings(); renderPrayers();" /></div>
+          <div class="offset-item"><label for="off_asr">العصر</label><input type="number" id="off_asr" value="0" min="-30" max="30" onchange="saveSettings(); renderPrayers();" /></div>
+          <div class="offset-item"><label for="off_maghrib">المغرب</label><input type="number" id="off_maghrib" value="0" min="-30" max="30" onchange="saveSettings(); renderPrayers();" /></div>
+          <div class="offset-item"><label for="off_isha">العشاء</label><input type="number" id="off_isha" value="0" min="-30" max="30" onchange="saveSettings(); renderPrayers();" /></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <h4 id="toastTitle">تنبيه</h4>
+  <div id="toastBody">سبحان الله</div>
+  <div style="margin-top:10px;"><button class="btn btn-danger btn-sm" id="toastStopBtn" style="display:none;" onclick="stopAppAudio()">■ إيقاف المنبه</button></div>
+</div>
+
+<script>
+  window.onbeforeunload = null;
+  const hasNative = (typeof window.AndroidBridge !== 'undefined');
+
+  const MARIB = { lat: 15.4642, lng: 45.3256, tz: 3 };
+  const DHIKR_ROTATION_LIST = ['سبحان الله', 'الحمد لله', 'الله أكبر', 'اللهم صلِّ وسلم على نبينا محمد', 'لا إله إلا الله'];
+
+  const defaultSettings = {
+    appName: 'مواقيت الصلاة والأذكار - مأرب',
+    appSub: 'اليمن • منبه الأذان القابل للتخصيص • أذكار الصباح والمساء',
+    method: 'yemen', alarmSound: 'chime', alarmRepeat: '3', customAudioUrlText: '', preMinutes: 0,
+    offsets: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
+    dhikr5Enabled: true, dhikrMode: 'rotate5', dhikrVoiceMode: 'voice_only', dhikrPhrase: 'سبحان الله',
+    alarms: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }
+  };
+
+  let savedRaw = null;
+  try { savedRaw = JSON.parse(localStorage.getItem('maribPrayerSettings') || 'null'); } catch (e) {}
+  let settings = savedRaw ? { ...defaultSettings, ...savedRaw, offsets: { ...defaultSettings.offsets, ...(savedRaw.offsets || {}) }, alarms: { ...defaultSettings.alarms, ...(savedRaw.alarms || {}) } } : defaultSettings;
+
+  function persistSettings() {
+    try { localStorage.setItem('maribPrayerSettings', JSON.stringify(settings)); } catch (e) {}
+    if (hasNative) {
+      try { window.AndroidBridge.syncConfig(JSON.stringify(settings)); } catch (e) {}
+    }
+  }
+
+  let audioCtx = null, bgKeepAliveActive = false;
+  let lastDhikrTime = Number(localStorage.getItem('maribLastDhikrTime')) || Date.now();
+  let dhikrRotationIdx = Number(localStorage.getItem('maribDhikrIdx')) || 0;
+  if (dhikrRotationIdx < 0 || dhikrRotationIdx >= DHIKR_ROTATION_LIST.length) dhikrRotationIdx = 0;
+  let lastTriggeredPrayer = '', currentPrayers = [], nextPrayerObj = null, prevPrayerTime = null, lastRenderedDay = '';
+  let audioUnlocked = false, customAudioBlobUrl = null, customDhikrAudioUrls = {}, customDhikrAudioNames = {};
+  let nativePrayerAudioName = '', nativeDhikrAudioNames = {};
+  let toastTimer = null, remainingRepeats = 0, isAdhanPlaying = false;
+
+  function saveDhikrTimingState() {
+    try { localStorage.setItem('maribLastDhikrTime', String(lastDhikrTime)); localStorage.setItem('maribDhikrIdx', String(dhikrRotationIdx)); } catch (e) {}
+  }
+
+  function applyAppName() {
+    const t = (settings.appName || defaultSettings.appName).trim(), s = (settings.appSub || defaultSettings.appSub).trim();
+    document.title = t;
+    document.getElementById('appHeaderTitle').textContent = t;
+    document.getElementById('appHeaderSub').textContent = s;
+  }
+
+  function saveAppName() {
+    settings.appName = document.getElementById('customAppNameInput').value.trim() || defaultSettings.appName;
+    settings.appSub = document.getElementById('customAppSubInput').value.trim() || defaultSettings.appSub;
+    persistSettings(); applyAppName();
+    showToast('تم حفظ الاسم', 'أصبح اسم التطبيق الآن: ' + settings.appName);
+  }
+
+  function resetAppName() {
+    settings.appName = defaultSettings.appName; settings.appSub = defaultSettings.appSub;
+    document.getElementById('customAppNameInput').value = settings.appName;
+    document.getElementById('customAppSubInput').value = settings.appSub;
+    persistSettings(); applyAppName();
+    showToast('تمت الاستعادة', 'تمت استعادة الاسم الافتراضي للتطبيق');
+  }
+
+  function buildChimeWav(notes, step, dur, amp, harm = false) {
+    const sr = 22050, total = (notes.length - 1) * step + dur + 0.08, nSamp = Math.floor(sr * total);
+    const buf = new ArrayBuffer(44 + nSamp * 2), v = new DataView(buf);
+    const ws = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+    ws(0,'RIFF'); v.setUint32(4,36+nSamp*2,true); ws(8,'WAVE'); ws(12,'fmt '); v.setUint32(16,16,true);
+    v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,sr,true); v.setUint32(28,sr*2,true);
+    v.setUint16(32,2,true); v.setUint16(34,16,true); ws(36,'data'); v.setUint32(40,nSamp*2,true);
+    for (let i = 0; i < nSamp; i++) {
+      const t = i / sr; let s = 0;
+      for (let n = 0; n < notes.length; n++) {
+        const st = n * step;
+        if (t >= st && t <= st + dur) {
+          const dt = t - st, env = Math.min(1, dt / 0.02) * Math.exp(-3.8 * dt);
+          let tone = Math.sin(2 * Math.PI * notes[n] * dt);
+          if (harm) tone += 0.35 * Math.sin(2 * Math.PI * (notes[n] * 2) * dt);
+          s += tone * env;
+        }
+      }
+      v.setInt16(44 + i * 2, Math.round(Math.max(-1, Math.min(1, s * amp)) * 32767), true);
+    }
+    const b = new Uint8Array(buf); let bin = '';
+    for (let i = 0; i < b.length; i += 0x4000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x4000));
+    return 'data:audio/wav;base64,' + btoa(bin);
+  }
+
+  const chimeWavSrc = buildChimeWav([523.25,659.25,783.99,1046.5,783.99,1046.5], .25, .6, .72, false);
+  const harmonyWavSrc = buildChimeWav([440,554.37,659.25,880,1108.73,880], .28, .75, .65, true);
+  const strongWavSrc = buildChimeWav([880,1046.5,880,1046.5,1174.66,1046.5,880,1046.5], .24, .36, .9, true);
+  const doubleWavSrc = buildChimeWav([659.25,880,659.25,880], .2, .35, .8, false);
+  const dhikrWavSrc = buildChimeWav([587.33,880], .22, .45, .68, false);
+  const silentLoopSrc = buildChimeWav([220], .1, 1.5, .0005, false);
+
+  const appAudio = new Audio();
+  appAudio.preload = 'auto';
+  appAudio.onended = () => {
+    if (remainingRepeats > 0) { remainingRepeats--; appAudio.currentTime = 0; appAudio.play().catch(() => {}); }
+    else { isAdhanPlaying = false; }
+  };
+
+  const keepAliveAudio = new Audio();
+  keepAliveAudio.src = silentLoopSrc; keepAliveAudio.loop = true; keepAliveAudio.volume = 0.01;
+
+  function openAudioDB(cb) {
+    try {
+      const req = indexedDB.open('MaribPrayerAudioDB', 1);
+      req.onupgradeneeded = e => { if (!e.target.result.objectStoreNames.contains('files')) e.target.result.createObjectStore('files'); };
+      req.onsuccess = e => cb(e.target.result);
+      req.onerror = () => cb(null);
+    } catch (e) { cb(null); }
+  }
+
+  window.onNativeAudioPicked = function(targetKey, displayName) {
+    if (targetKey === 'prayer_custom') {
+      nativePrayerAudioName = displayName;
+      document.getElementById('customFileStatus').textContent = '✓ محفوظ: ' + displayName;
+      settings.alarmSound = 'custom';
+      document.getElementById('alarmSoundSelect').value = 'custom';
+      saveSettings();
+      showToast('تم حفظ الصوت', 'تم اختيار نغمة الأذان: ' + displayName);
+    } else if (targetKey && targetKey.startsWith('dhikr_')) {
+      const idx = Number(targetKey.replace('dhikr_', ''));
+      nativeDhikrAudioNames[idx] = displayName;
+      renderDhikrCustomAudioList();
+      showToast('تم حفظ الصوت', 'تم تعيين الصوت لـ: ' + DHIKR_ROTATION_LIST[idx]);
+    }
+  };
+
+  function loadSavedCustomAudio() {
+    if (hasNative) {
+      try {
+        const names = JSON.parse(window.AndroidBridge.getSavedAudioNamesJson() || '{}');
+        if (names.prayer_custom) {
+          nativePrayerAudioName = names.prayer_custom;
+          document.getElementById('customFileStatus').textContent = '✓ محفوظ: ' + names.prayer_custom;
+        }
+        for (let i = 0; i < DHIKR_ROTATION_LIST.length; i++) {
+          if (names['dhikr_' + i]) nativeDhikrAudioNames[i] = names['dhikr_' + i];
+        }
+        renderDhikrCustomAudioList();
+      } catch (e) {}
+      return;
+    }
+    openAudioDB(db => {
+      if (!db) return;
+      try {
+        const st = db.transaction('files', 'readonly').objectStore('files');
+        const rA = st.get('customAdhan');
+        rA.onsuccess = () => {
+          if (rA.result && rA.result.blob) {
+            if (customAudioBlobUrl) URL.revokeObjectURL(customAudioBlobUrl);
+            customAudioBlobUrl = URL.createObjectURL(rA.result.blob);
+            document.getElementById('customFileStatus').textContent = '✓ محفوظ: ' + (rA.result.name || 'ملف صوتي');
+          }
+        };
+        DHIKR_ROTATION_LIST.forEach((_, idx) => {
+          const rD = st.get('dhikr_' + idx);
+          rD.onsuccess = () => {
+            if (rD.result && rD.result.blob) {
+              if (customDhikrAudioUrls[idx]) URL.revokeObjectURL(customDhikrAudioUrls[idx]);
+              customDhikrAudioUrls[idx] = URL.createObjectURL(rD.result.blob);
+              customDhikrAudioNames[idx] = rD.result.name || 'ملف صوتي';
+              renderDhikrCustomAudioList();
+            }
+          };
+        });
+      } catch (e) {}
+    });
+  }
+
+  function choosePrayerAudioFile() {
+    if (hasNative) { window.AndroidBridge.pickAudioFile('prayer_custom'); return; }
+    document.getElementById('customAudioFile').click();
+  }
+
+  function chooseDhikrAudioFile(idx) {
+    if (hasNative) { window.AndroidBridge.pickAudioFile('dhikr_' + idx); return; }
+    document.getElementById('dhikrFileInput_' + idx).click();
+  }
+
+  function handleCustomAudioFile(input) {
+    const file = input.files && input.files[0]; if (!file) return;
+    if (customAudioBlobUrl) URL.revokeObjectURL(customAudioBlobUrl);
+    customAudioBlobUrl = URL.createObjectURL(file);
+    document.getElementById('customFileStatus').textContent = '✓ تم اختيار: ' + file.name;
+    settings.alarmSound = 'custom'; document.getElementById('alarmSoundSelect').value = 'custom'; saveSettings();
+    openAudioDB(db => { if (db) try { db.transaction('files', 'readwrite').objectStore('files').put({ blob: file, name: file.name }, 'customAdhan'); } catch (e) {} });
+    showToast('تم حفظ الصوت', 'تم اختيار النغمة الجديدة للأذان');
+  }
+
+  function handleDhikrFileUpload(idx, input) {
+    const file = input.files && input.files[0]; if (!file) return;
+    if (customDhikrAudioUrls[idx]) URL.revokeObjectURL(customDhikrAudioUrls[idx]);
+    customDhikrAudioUrls[idx] = URL.createObjectURL(file); customDhikrAudioNames[idx] = file.name;
+    renderDhikrCustomAudioList();
+    openAudioDB(db => { if (db) try { db.transaction('files', 'readwrite').objectStore('files').put({ blob: file, name: file.name }, 'dhikr_' + idx); } catch (e) {} });
+    showToast('تم حفظ الصوت', 'تم تعيين ملف صوتي لـ: ' + DHIKR_ROTATION_LIST[idx]);
+  }
+
+  function deleteDhikrCustomAudio(idx) {
+    if (hasNative) {
+      try { window.AndroidBridge.clearCustomAudio('dhikr_' + idx); } catch (e) {}
+      delete nativeDhikrAudioNames[idx];
+      renderDhikrCustomAudioList();
+      showToast('تم الحذف', 'سيتم استخدام النطق التلقائي لـ: ' + DHIKR_ROTATION_LIST[idx]);
+      return;
+    }
+    if (customDhikrAudioUrls[idx]) { URL.revokeObjectURL(customDhikrAudioUrls[idx]); delete customDhikrAudioUrls[idx]; delete customDhikrAudioNames[idx]; }
+    openAudioDB(db => { if (db) try { db.transaction('files', 'readwrite').objectStore('files').delete('dhikr_' + idx); } catch (e) {} });
+    renderDhikrCustomAudioList();
+    showToast('تم الحذف', 'سيتم استخدام النطق التلقائي لـ: ' + DHIKR_ROTATION_LIST[idx]);
+  }
+
+  function renderDhikrCustomAudioList() {
+    const c = document.getElementById('dhikrCustomAudioList'); if (!c) return; c.innerHTML = '';
+    DHIKR_ROTATION_LIST.forEach((phrase, idx) => {
+      const has = hasNative ? Boolean(nativeDhikrAudioNames[idx]) : Boolean(customDhikrAudioUrls[idx]);
+      const name = hasNative ? nativeDhikrAudioNames[idx] : customDhikrAudioNames[idx];
+      const st = has ? '✓ ملف: ' + (name || 'محفوظ') : 'نطق عربي تلقائي (بصوت النظام)';
+      const d = document.createElement('div'); d.className = 'dhikr-voice-item';
+      d.innerHTML = `<div class="dhikr-voice-head"><span class="dhikr-voice-title">${idx + 1}. ${phrase}</span><span class="dhikr-voice-status">${st}</span></div>
+        <div class="dhikr-voice-actions">
+          <button class="btn btn-primary btn-xs" type="button" onclick="testSingleDhikrVoice(${idx})">▶ تجربة النطق</button>
+          <button class="btn btn-outline btn-xs" type="button" onclick="chooseDhikrAudioFile(${idx})">▼ ملف صوتي</button>
+          <input type="file" id="dhikrFileInput_${idx}" accept="audio/*" style="display:none;" onchange="handleDhikrFileUpload(${idx}, this)" />
+          ${has ? `<button class="btn btn-outline btn-xs" type="button" onclick="deleteDhikrCustomAudio(${idx})">✕ حذف</button>` : ''}
+        </div>`;
+      c.appendChild(d);
+    });
+  }
+
+  function speakArabic(text) {
+    return new Promise(res => {
+      try {
+        if (!('speechSynthesis' in window)) { res(false); return; }
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text); u.lang = 'ar-SA'; u.rate = 0.92; u.pitch = 1; u.volume = 1;
+        let done = false;
+        u.onend = () => { if (!done) { done = true; res(true); } };
+        u.onerror = () => { if (!done) { done = true; res(false); } };
+        window.speechSynthesis.speak(u);
+        setTimeout(() => { if (!done) { done = true; res(true); } }, 4500);
+      } catch (e) { res(false); }
+    });
+  }
+
+  async function playDhikrVoice(phrase, idx) {
+    if (hasNative) {
+      persistSettings();
+      try { window.AndroidBridge.testDhikrIdx(idx, phrase); return; } catch (e) {}
+    }
+    const vm = settings.dhikrVoiceMode || 'voice_only';
+    if (vm === 'chime_only') { playAudioSrc(dhikrWavSrc, '1', () => playWebAudioFallback('dhikr')); return; }
+    if (idx >= 0 && customDhikrAudioUrls[idx]) {
+      playAudioSrc(customDhikrAudioUrls[idx], '1', () => speakArabic(phrase));
+      return;
+    }
+    const ok = await speakArabic(phrase);
+    if (!ok) playAudioSrc(dhikrWavSrc, '1', () => playWebAudioFallback('dhikr'));
+  }
+
+  function testSingleDhikrVoice(idx) {
+    ensureAudio(); const phrase = DHIKR_ROTATION_LIST[idx];
+    playDhikrVoice(phrase, idx); showToast('★ تجربة الذكر', phrase);
+  }
+
+  const DTR = Math.PI / 180, RTD = 180 / Math.PI;
+  const dsin = d => Math.sin(d * DTR), dcos = d => Math.cos(d * DTR), dtan = d => Math.tan(d * DTR);
+  const darcsin = x => Math.asin(x) * RTD, darccos = x => Math.acos(x) * RTD, darccot = x => Math.atan(1 / x) * RTD, darctan2 = (y, x) => Math.atan2(y, x) * RTD;
+  const fixAngle = a => a - 360 * Math.floor(a / 360), fixHour = a => a - 24 * Math.floor(a / 24);
+
+  function julian(y, m, d) {
+    if (m <= 2) { y -= 1; m += 12; }
+    const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+    return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+  }
+
+  function sunPosition(jd) {
+    const D = jd - 2451545.0, g = fixAngle(357.529 + 0.98560028 * D), q = fixAngle(280.459 + 0.98564736 * D);
+    const L = fixAngle(q + 1.915 * dsin(g) + 0.020 * dsin(2 * g)), e = 23.439 - 0.00000036 * D;
+    return { decl: darcsin(dsin(e) * dsin(L)), eqt: q / 15 - fixHour(darctan2(dcos(e) * dsin(L), dcos(L)) / 15) };
+  }
+
+  function computeMaribPrayers(date) {
+    const jDate = julian(date.getFullYear(), date.getMonth() + 1, date.getDate()) - MARIB.lng / (15 * 24);
+    const midDay = t => fixHour(12 - sunPosition(jDate + t).eqt);
+    const sunAngleTime = (ang, t, dir) => {
+      const decl = sunPosition(jDate + t).decl, noon = midDay(t);
+      const cosVal = Math.max(-1, Math.min(1, (-dsin(ang) - dsin(decl) * dsin(MARIB.lat)) / (dcos(decl) * dcos(MARIB.lat))));
+      const diff = (1 / 15) * darccos(cosVal);
+      return noon + (dir === 'ccw' ? -diff : diff);
+    };
+    const asrTime = (f, t) => sunAngleTime(-darccot(f + dtan(Math.abs(MARIB.lat - sunPosition(jDate + t).decl))), t, 'cw');
+    let t = { fajr: 5/24, sunrise: 6/24, dhuhr: 12/24, asr: 15/24, sunset: 18/24, isha: 19/24 };
+    const fajrAng = settings.method === 'makkah' ? 18.5 : 18.0;
+    for (let i = 0; i < 2; i++) {
+      const f = sunAngleTime(fajrAng, t.fajr, 'ccw'), sr = sunAngleTime(0.833, t.sunrise, 'ccw'), dh = midDay(t.dhuhr);
+      const as = asrTime(1, t.asr), mg = sunAngleTime(0.833, t.sunset, 'cw'), ish = settings.method === 'makkah' ? mg + 1.5 : sunAngleTime(17.0, t.isha, 'cw');
+      t = { fajr: f/24, sunrise: sr/24, dhuhr: dh/24, asr: as/24, sunset: mg/24, isha: ish/24 };
+    }
+    const base = settings.method === 'yemen' ? { fajr:2, sunrise:0, dhuhr:2, asr:0, maghrib:3, isha:0 } : { fajr:0, sunrise:0, dhuhr:0, asr:0, maghrib:0, isha:0 };
+    const tzOff = MARIB.tz - MARIB.lng / 15;
+    const toD = (frac, k) => {
+      const mins = Math.round((frac * 24 + tzOff) * 60) + (base[k] || 0) + (Number(settings.offsets?.[k]) || 0);
+      const d = new Date(date); d.setHours(0, 0, 0, 0); d.setMinutes(mins); return d;
+    };
+    return [
+      { key:'fajr', name:'الفجر', time:toD(t.fajr,'fajr'), hasAlarm:true },
+      { key:'sunrise', name:'الشروق', time:toD(t.sunrise,'sunrise'), hasAlarm:false },
+      { key:'dhuhr', name:'الظهر', time:toD(t.dhuhr,'dhuhr'), hasAlarm:true },
+      { key:'asr', name:'العصر', time:toD(t.asr,'asr'), hasAlarm:true },
+      { key:'maghrib', name:'المغرب', time:toD(t.sunset,'maghrib'), hasAlarm:true },
+      { key:'isha', name:'العشاء', time:toD(t.isha,'isha'), hasAlarm:true }
+    ];
+  }
+
+  function formatTime12(d) {
+    let h = d.getHours(); const m = String(d.getMinutes()).padStart(2, '0'), p = h >= 12 ? 'م' : 'ص';
+    h = h % 12 || 12; return `${String(h).padStart(2,'0')}:${m} ${p}`;
+  }
+
+  function updateDates() {
+    const now = new Date(), g = now.toLocaleDateString('ar-YE', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+    let h = ''; try { h = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { day:'numeric', month:'long', year:'numeric' }).format(now); } catch (e) {}
+    document.getElementById('datesDisplay').textContent = h ? `${g} • ${h}` : g;
+  }
+
+  function renderPrayers() {
+    const now = new Date(); lastRenderedDay = now.toDateString(); currentPrayers = computeMaribPrayers(now);
+    let idx = currentPrayers.findIndex(p => p.time > now);
+    if (idx === -1) {
+      const tm = new Date(now); tm.setDate(tm.getDate() + 1);
+      nextPrayerObj = computeMaribPrayers(tm)[0]; prevPrayerTime = currentPrayers[currentPrayers.length - 1].time;
+    } else {
+      nextPrayerObj = currentPrayers[idx];
+      if (idx > 0) prevPrayerTime = currentPrayers[idx - 1].time;
+      else { const yd = new Date(now); yd.setDate(yd.getDate() - 1); const yp = computeMaribPrayers(yd); prevPrayerTime = yp[yp.length - 1].time; }
+    }
+    const listEl = document.getElementById('prayerList'); listEl.innerHTML = '';
+    currentPrayers.forEach(p => {
+      const isNext = nextPrayerObj && p.key === nextPrayerObj.key && p.time.getDate() === nextPrayerObj.time.getDate();
+      const div = document.createElement('div'); div.className = 'prayer-item' + (isNext ? ' next' : '');
+      const sw = p.hasAlarm ? `<label class="switch"><input type="checkbox" ${settings.alarms[p.key]?'checked':''} onchange="togglePrayerAlarm('${p.key}',this.checked)"/><span class="slider"></span></label>` : '<span style="font-size:.75rem;color:#94a3b8;">تنبيه فقط</span>';
+      div.innerHTML = `<div class="prayer-left"><span class="prayer-dot"></span><span class="prayer-name">${p.name}</span></div><div class="prayer-right"><span class="prayer-time">${formatTime12(p.time)}</span>${sw}</div>`;
+      listEl.appendChild(div);
+    });
+    updateCountdown();
+  }
+
+  function updateCountdown() {
+    const now = new Date();
+    if (now.toDateString() !== lastRenderedDay) {
+      updateDates(); renderPrayers(); loadAdhkarProgress(); renderAdhkar('morning'); renderAdhkar('evening'); return;
+    }
+    if (!hasNative) {
+      const preMins = Number(settings.preMinutes) || 0, nowMs = now.getTime();
+      currentPrayers.forEach(p => {
+        if (p.hasAlarm && settings.alarms[p.key]) {
+          const target = new Date(p.time.getTime() - preMins * 60000), diff = nowMs - target.getTime();
+          if (diff >= 0 && diff < 60000) {
+            const tid = `${now.toDateString()}-${target.getHours()}:${target.getMinutes()}-${p.key}`;
+            if (lastTriggeredPrayer !== tid) { lastTriggeredPrayer = tid; triggerPrayerAlarm(p.name, preMins); }
+          }
+        }
+      });
+    }
+    if (nextPrayerObj && now > nextPrayerObj.time) { renderPrayers(); return; }
+    const ms = Math.max(0, nextPrayerObj.time - now), hrs = Math.floor(ms/3600000), mins = Math.floor((ms%3600000)/60000), secs = Math.floor((ms%60000)/1000);
+    document.getElementById('nextPrayerName').textContent = nextPrayerObj.name;
+    document.getElementById('nextPrayerCountdown').textContent = `${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+    if (prevPrayerTime) {
+      const pct = Math.min(100, Math.max(0, ((now - prevPrayerTime) / Math.max(1, nextPrayerObj.time - prevPrayerTime)) * 100));
+      document.getElementById('prayerProgressBar').style.width = pct.toFixed(1) + '%';
+    }
+  }
+
+  function ensureAudio() {
+    try {
+      if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+
+  async function playWebAudioFallback(type = 'dhikr') {
+    try {
+      ensureAudio(); if (!audioCtx) return; if (audioCtx.state === 'suspended') await audioCtx.resume();
+      const now = audioCtx.currentTime, notes = type === 'prayer' ? [523.25,659.25,783.99,1046.5,783.99,1046.5] : [587.33,880];
+      notes.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(f, now + idx * 0.22);
+        g.gain.setValueAtTime(0.001, now + idx * 0.22);
+        g.gain.exponentialRampToValueAtTime(type === 'prayer' ? 0.85 : 0.7, now + idx * 0.22 + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.22 + 0.5);
+        osc.connect(g); g.connect(audioCtx.destination); osc.start(now + idx * 0.22); osc.stop(now + idx * 0.22 + 0.55);
+      });
+    } catch (e) {}
+  }
+
+  function playAudioSrc(src, rep, onFail) {
+    try {
+      appAudio.pause(); appAudio.loop = (rep === 'loop'); remainingRepeats = (rep === '3') ? 2 : 0;
+      appAudio.src = src; appAudio.volume = 1.0; appAudio.currentTime = 0;
+      const p = appAudio.play();
+      if (p && typeof p.then === 'function') p.then(() => { audioUnlocked = true; }).catch(() => { if (onFail) onFail(); });
+    } catch (e) { if (onFail) onFail(); }
+  }
+
+  function playChime(type = 'dhikr') {
+    if (type === 'prayer') {
+      isAdhanPlaying = true;
+      const mode = settings.alarmSound || 'chime', rep = settings.alarmRepeat || '3';
+      let src = chimeWavSrc;
+      if (mode === 'harmony') src = harmonyWavSrc;
+      else if (mode === 'strong') src = strongWavSrc;
+      else if (mode === 'double') src = doubleWavSrc;
+      else if (mode === 'url' && settings.customAudioUrlText) src = settings.customAudioUrlText.trim();
+      else if (mode === 'custom' && customAudioBlobUrl) src = customAudioBlobUrl;
+      playAudioSrc(src, rep, () => playAudioSrc(chimeWavSrc, rep, () => playWebAudioFallback('prayer')));
+      return;
+    }
+    playAudioSrc(dhikrWavSrc, '1', () => playWebAudioFallback('dhikr'));
+  }
+
+  function stopAppAudio() {
+    isAdhanPlaying = false;
+    if (hasNative) { try { window.AndroidBridge.stopAlarm(); } catch (e) {} }
+    try { appAudio.loop = false; remainingRepeats = 0; appAudio.pause(); appAudio.currentTime = 0; if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    document.getElementById('toast').classList.remove('show');
+  }
+
+  function toggleBackgroundMode(enabled) {
+    if (hasNative) {
+      document.getElementById('bgKeepAliveToggle').checked = true;
+      showToast('منبه النظام نشط', 'المنبه والأذكار تعمل في الخلفية تلقائياً حتى عند إغلاق التطبيق');
+      return;
+    }
+    bgKeepAliveActive = enabled; const badge = document.getElementById('bgStatusBadge');
+    if (enabled) {
+      ensureAudio();
+      keepAliveAudio.play().then(() => {
+        badge.textContent = '✓ نشط في الخلفية'; badge.classList.add('on');
+        showToast('وضع الخلفية نشط', 'اترك التطبيق مفتوحاً في الخلفية قبل قفل الشاشة');
+      }).catch(() => { document.getElementById('bgKeepAliveToggle').checked = false; badge.textContent = 'متوقف'; badge.classList.remove('on'); });
+    } else { keepAliveAudio.pause(); badge.textContent = 'متوقف'; badge.classList.remove('on'); }
+  }
+
+  function openNativeBatterySettings() {
+    if (hasNative) { try { window.AndroidBridge.openBatterySettings(); return; } catch (e) {} }
+    showToast('تلميح', 'من إعدادات الهاتف: التطبيقات ← البطارية ← اختر غير مقيد');
+  }
+
+  function showToast(title, body, showStop = false, persist = false) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toastTitle').textContent = title;
+    document.getElementById('toastBody').textContent = body;
+    document.getElementById('toastStopBtn').style.display = showStop ? 'inline-flex' : 'none';
+    toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    if (!persist) toastTimer = setTimeout(() => toast.classList.remove('show'), showStop ? 18000 : 5500);
+  }
+
+  function enableAudioAndNotifications() {
+    ensureAudio();
+    if (hasNative) {
+      try { window.AndroidBridge.requestPermissionsAndAlarms(); } catch (e) {}
+      document.getElementById('permBanner').style.display = 'none';
+      showToast('تم التفعيل', 'اسمح بالإشعارات والمنبهات الدقيقة لتعمل على شاشة القفل');
+      return;
+    }
+    playChime('dhikr');
+    document.getElementById('permBanner').style.display = 'none';
+    if ('Notification' in window && Notification.requestPermission) {
+      try { Notification.requestPermission(); } catch (e) {}
+    }
+    showToast('تم التفعيل', 'تم تفعيل الصوت داخل التطبيق');
+  }
+
+  function triggerPrayerAlarm(prayerName, preMins = 0) {
+    if (hasNative) {
+      saveSettings();
+      try { window.AndroidBridge.testPrayer(); } catch (e) {}
+    } else {
+      playChime('prayer');
+    }
+    const title = preMins > 0 ? `۞ اقترب وقت صلاة ${prayerName}` : `۞ حان الآن وقت صلاة ${prayerName}`;
+    showToast(title, `${settings.appName} • التوقيت المحلي لمأرب`, true, settings.alarmRepeat === 'loop');
+  }
+
+  function testPrayerAlarm() { ensureAudio(); triggerPrayerAlarm('الظهر (تجربة)', 0); }
+
+  function getNextDhikrPhraseAndAdvance(advance = true) {
+    if (settings.dhikrMode === 'single') {
+      const phrase = settings.dhikrPhrase || DHIKR_ROTATION_LIST[0];
+      return { phrase, idx: DHIKR_ROTATION_LIST.indexOf(phrase) };
+    }
+    const idx = dhikrRotationIdx % DHIKR_ROTATION_LIST.length, phrase = DHIKR_ROTATION_LIST[idx];
+    if (advance) { dhikrRotationIdx = (idx + 1) % DHIKR_ROTATION_LIST.length; saveDhikrTimingState(); updateDhikrLabel(); }
+    return { phrase, idx };
+  }
+
+  function triggerDhikrReminder(isManual = false) {
+    if (isManual) ensureAudio();
+    lastDhikrTime = Date.now(); saveDhikrTimingState();
+    if (isAdhanPlaying && !isManual) return;
+    const { phrase, idx } = getNextDhikrPhraseAndAdvance(true);
+    if (!hasNative || isManual) {
+      playDhikrVoice(phrase, idx);
+      showToast('★ اذكر الله', phrase);
+    }
+  }
+
+  function updateDhikrTimer() {
+    const el = document.getElementById('dhikrCountdown');
+    if (!settings.dhikr5Enabled) { el.textContent = 'متوقف'; return; }
+    const iv = 5 * 60 * 1000;
+    if (Date.now() - lastDhikrTime >= iv) triggerDhikrReminder(false);
+    const rem = Math.max(0, iv - (Date.now() - lastDhikrTime));
+    el.textContent = `${String(Math.floor(rem / 60000)).padStart(2,'0')}:${String(Math.floor((rem % 60000) / 1000)).padStart(2,'0')}`;
+  }
+
+  function onDhikrToggleChange(checked) {
+    if (checked) { lastDhikrTime = Date.now(); saveDhikrTimingState(); }
+    saveSettings(); updateDhikrTimer();
+  }
+
+  const adhkarData = {
+    morning: [
+      { text:'﴿اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾ (آية الكرسي)', count:1 },
+      { text:'قراءة سورة الإخلاص، وسورة الفلق، وسورة الناس.', count:3 },
+      { text:'أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، رب أسألك خير ما في هذا اليوم وخير ما بعده، وأعوذ بك من شر ما في هذا اليوم وشر ما بعده.', count:1 },
+      { text:'اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور.', count:1 },
+      { text:'اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت.', count:1 },
+      { text:'رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً.', count:3 },
+      { text:'بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم.', count:3 },
+      { text:'حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم.', count:7 },
+      { text:'يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله ولا تكلني إلى نفسي طرفة عين.', count:1 },
+      { text:'سبحان الله وبحمده.', count:100 }
+    ],
+    evening: [
+      { text:'﴿اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾ (آية الكرسي)', count:1 },
+      { text:'قراءة سورة الإخلاص، وسورة الفلق، وسورة الناس.', count:3 },
+      { text:'أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، رب أسألك خير ما في هذه الليلة وخير ما بعدها، وأعوذ بك من شر ما في هذه الليلة وشر ما بعدها.', count:1 },
+      { text:'اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير.', count:1 },
+      { text:'اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت.', count:1 },
+      { text:'أعوذ بكلمات الله التامات من شر ما خلق.', count:3 },
+      { text:'بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم.', count:3 },
+      { text:'حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم.', count:7 },
+      { text:'اللهم إني أسألك العفو والعافية في الدنيا والآخرة، اللهم إني أسألك العفو والعافية في ديني ودنياي وأهلي ومالي.', count:1 },
+      { text:'سبحان الله وبحمده.', count:100 }
+    ]
+  };
+
+  let adhkarProgress = { morning: adhkarData.morning.map(d => d.count), evening: adhkarData.evening.map(d => d.count) };
+
+  function loadAdhkarProgress() {
+    try {
+      const s = JSON.parse(localStorage.getItem('maribAdhkarProgress') || 'null');
+      if (s && s.date === new Date().toDateString() && Array.isArray(s.morning) && s.morning.length === adhkarData.morning.length && Array.isArray(s.evening) && s.evening.length === adhkarData.evening.length) {
+        adhkarProgress = { morning: s.morning, evening: s.evening }; return;
+      }
+    } catch (e) {}
+    adhkarProgress = { morning: adhkarData.morning.map(d => d.count), evening: adhkarData.evening.map(d => d.count) };
+  }
+
+  function saveAdhkarProgress() {
+    try { localStorage.setItem('maribAdhkarProgress', JSON.stringify({ date: new Date().toDateString(), morning: adhkarProgress.morning, evening: adhkarProgress.evening })); } catch (e) {}
+  }
+
+  function renderAdhkar(type) {
+    const c = document.getElementById(type === 'morning' ? 'morningList' : 'eveningList'); c.innerHTML = '';
+    adhkarData[type].forEach((item, idx) => {
+      const rem = adhkarProgress[type][idx], div = document.createElement('div');
+      div.className = 'dhikr-card' + (rem === 0 ? ' done' : '');
+      div.onclick = () => { if (adhkarProgress[type][idx] > 0) { adhkarProgress[type][idx]--; saveAdhkarProgress(); renderAdhkar(type); } };
+      div.innerHTML = `<div class="dhikr-text">${item.text}</div><div class="dhikr-footer"><span>${rem === 0 ? '✓ تم بحمد الله' : 'اضغط للعدّ'}</span><span class="count-badge">${rem === 0 ? 'مكتمل' : rem + ' / ' + item.count}</span></div>`;
+      c.appendChild(div);
+    });
+  }
+
+  function resetAdhkar(type) { adhkarProgress[type] = adhkarData[type].map(d => d.count); saveAdhkarProgress(); renderAdhkar(type); }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+
+  function togglePrayerAlarm(key, val) { settings.alarms[key] = val; persistSettings(); }
+
+  function updateAlarmBoxesUI() {
+    const v = document.getElementById('alarmSoundSelect').value;
+    document.getElementById('customFileBox').style.display = v === 'custom' ? 'block' : 'none';
+    document.getElementById('customUrlBox').style.display = v === 'url' ? 'block' : 'none';
+  }
+
+  function onAlarmSoundChange() { updateAlarmBoxesUI(); saveSettings(); }
+
+  function onDhikrModeChange() {
+    document.getElementById('dhikrSingleRow').style.display = document.getElementById('dhikrModeSelect').value === 'single' ? 'flex' : 'none';
+    saveSettings(); updateDhikrLabel();
+  }
+
+  function updateDhikrLabel() {
+    const sub = document.getElementById('dhikrSubText'), prev = document.getElementById('dhikrNextPreview');
+    if (settings.dhikrMode === 'single') {
+      const p = settings.dhikrPhrase || DHIKR_ROTATION_LIST[0];
+      sub.textContent = 'تنبيه دوري: «' + p + '»'; prev.textContent = 'الذكر الثابت: ' + p;
+    } else {
+      sub.textContent = 'بالتناوب: سبحان الله • الحمد لله • الله أكبر • الصلاة على النبي ﷺ • لا إله إلا الله';
+      prev.textContent = 'الذكر القادم: ' + DHIKR_ROTATION_LIST[dhikrRotationIdx % DHIKR_ROTATION_LIST.length];
+    }
+  }
+
+  function resetOffsets() {
+    ['fajr','sunrise','dhuhr','asr','maghrib','isha'].forEach(k => document.getElementById('off_' + k).value = 0);
+    saveSettings(); renderPrayers(); showToast('تم التصفير', 'تمت إعادة دقائق التعديل إلى الصفر');
+  }
+
+  function saveSettings() {
+    settings.method = document.getElementById('calcMethod').value;
+    settings.alarmSound = document.getElementById('alarmSoundSelect').value;
+    settings.alarmRepeat = document.getElementById('alarmRepeatSelect').value;
+    settings.customAudioUrlText = document.getElementById('customAudioUrlInput').value || '';
+    settings.preMinutes = Number(document.getElementById('preMinutesSelect').value) || 0;
+    settings.offsets = {
+      fajr: Number(document.getElementById('off_fajr').value) || 0, sunrise: Number(document.getElementById('off_sunrise').value) || 0,
+      dhuhr: Number(document.getElementById('off_dhuhr').value) || 0, asr: Number(document.getElementById('off_asr').value) || 0,
+      maghrib: Number(document.getElementById('off_maghrib').value) || 0, isha: Number(document.getElementById('off_isha').value) || 0
+    };
+    settings.dhikr5Enabled = document.getElementById('dhikr5Toggle').checked;
+    settings.dhikrMode = document.getElementById('dhikrModeSelect').value;
+    settings.dhikrVoiceMode = document.getElementById('dhikrVoiceModeSelect').value;
+    settings.dhikrPhrase = document.getElementById('dhikrPhraseSelect').value;
+    persistSettings();
+  }
+
+  function loadSettingsUI() {
+    document.getElementById('customAppNameInput').value = settings.appName || defaultSettings.appName;
+    document.getElementById('customAppSubInput').value = settings.appSub || defaultSettings.appSub;
+    applyAppName();
+    document.getElementById('calcMethod').value = settings.method || 'yemen';
+    document.getElementById('alarmSoundSelect').value = settings.alarmSound || 'chime';
+    document.getElementById('alarmRepeatSelect').value = settings.alarmRepeat || '3';
+    document.getElementById('customAudioUrlInput').value = settings.customAudioUrlText || '';
+    document.getElementById('preMinutesSelect').value = String(settings.preMinutes || 0);
+    updateAlarmBoxesUI();
+    const offs = settings.offsets || defaultSettings.offsets;
+    ['fajr','sunrise','dhuhr','asr','maghrib','isha'].forEach(k => document.getElementById('off_' + k).value = offs[k] || 0);
+    document.getElementById('dhikr5Toggle').checked = settings.dhikr5Enabled;
+    document.getElementById('dhikrModeSelect').value = settings.dhikrMode || 'rotate5';
+    document.getElementById('dhikrVoiceModeSelect').value = settings.dhikrVoiceMode || 'voice_only';
+    document.getElementById('dhikrPhraseSelect').value = settings.dhikrPhrase || 'سبحان الله';
+    document.getElementById('dhikrSingleRow').style.display = settings.dhikrMode === 'single' ? 'flex' : 'none';
+    updateDhikrLabel();
+    if (!hasNative) {
+      document.getElementById('bgKeepAliveToggle').checked = false;
+      document.getElementById('bgStatusBadge').textContent = 'متوقف';
+      document.getElementById('bgStatusBadge').classList.remove('on');
+    }
+    persistSettings();
+  }
+
+  loadSettingsUI();
+  loadSavedCustomAudio();
+  renderDhikrCustomAudioList();
+  updateDates();
+  renderPrayers();
+  loadAdhkarProgress();
+  renderAdhkar('morning');
+  renderAdhkar('evening');
+
+  setInterval(() => { updateCountdown(); updateDhikrTimer(); }, 1000);
+</script>
+
+</body>
+</html>
